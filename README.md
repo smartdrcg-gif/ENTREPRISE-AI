@@ -1,5 +1,7 @@
 # Enterprise AI
 
+*Une entreprise intelligente.*
+
 Plateforme d'intelligence artificielle de gestion d'entreprise : connecter les systèmes existants, comprendre, détecter les anomalies, prévoir, optimiser les ressources et expliquer les décisions.
 
 - Cahier des charges : [docs/SPEC.md](docs/SPEC.md)
