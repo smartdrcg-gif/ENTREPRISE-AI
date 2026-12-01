@@ -1,0 +1,150 @@
+# Profil « industrie moyenne » (pas encore de processus de production détaillé). Toutes les valeurs sont des hypothèses de
+# simulation, pas des statistiques réelles.
+seed: 7
+tenant_id: SIM-0002
+company_name: Industrie Simulée SA
+profile: industrie
+start_date: 2023-01-01
+months: 36
+reporting_currency: USD
+timezone: Africa/Kinshasa
+sites: 3
+employees: 140
+products: 60
+customers: 150
+suppliers: 18
+
+economy:
+  fx_usd_cdf_start: 2700        # valeur de simulation
+  fx_annual_drift: 0.08
+  fx_daily_volatility: 0.004
+  fx_shocks: [{date: 2024-09-16, change: 0.12}]
+
+calendar:
+  closed_weekdays: [6]           # 0 = lundi ... 6 = dimanche
+  holidays:                     # jours fériés RDC, à vérifier chaque année
+    - {month: 1, day: 1, name: Nouvel an}
+    - {month: 1, day: 4, name: Martyrs de l'indépendance}
+    - {month: 1, day: 16, name: Héros national L.-D. Kabila}
+    - {month: 1, day: 17, name: Héros national P. E. Lumumba}
+    - {month: 4, day: 6, name: Simon Kimbangu}
+    - {month: 5, day: 1, name: Fête du travail}
+    - {month: 5, day: 17, name: Journée de la libération}
+    - {month: 6, day: 30, name: Indépendance}
+    - {month: 8, day: 1, name: Fête des parents}
+    - {month: 12, day: 25, name: Noël}
+
+demand:
+  mean_daily_units_per_product_site: 12
+  product_popularity_sigma: 0.7
+  annual_growth: 0.04
+  weekly_pattern: [1.1, 1.15, 1.15, 1.15, 1.1, 0.6, 0.0]
+  yearly_peaks: [{month: 12, factor: 1.35}, {month: 9, factor: 1.15}]
+  fx_elasticity: -0.4           # hausse du dollar -> baisse de la demande en volume
+  price_elasticity: -0.8
+  noise_sigma: 0.25
+
+catalog:
+  categories: [materiaux, emballages, produits_chimiques, pieces]
+  price_usd_median: 18.0
+  price_usd_sigma: 0.5
+  cost_ratio_min: 0.70
+  cost_ratio_max: 0.84
+  yearly_price_change_mean: 0.02
+  yearly_price_change_std: 0.02
+
+customer_base:
+  purchase_probability_min: 0.03
+  purchase_probability_max: 0.25
+  weight_sigma: 0.8
+  cdf_share: 0.45
+
+workforce:
+  departments:
+    - {name: production, staff_share: 0.50, head_office_only: false, hours_per_unit: 0.18,
+       fixed_hours_per_day: 90, monthly_salary_usd: 300, skills: [conduite_machine, controle_qualite, maintenance]}
+    - {name: logistique, staff_share: 0.22, head_office_only: false, hours_per_unit: 0.07,
+       fixed_hours_per_day: 25, monthly_salary_usd: 280, skills: [preparation, conduite, inventaire]}
+    - {name: ventes, staff_share: 0.13, head_office_only: false, hours_per_unit: 0.025,
+       fixed_hours_per_day: 50, monthly_salary_usd: 380, skills: [negociation, administration_ventes]}
+    - {name: administration, staff_share: 0.09, head_office_only: true, hours_per_unit: 0.0,
+       fixed_hours_per_day: 72, monthly_salary_usd: 520, skills: [secretariat, ressources_humaines, achats]}
+    - {name: finance, staff_share: 0.06, head_office_only: true, hours_per_unit: 0.0,
+       fixed_hours_per_day: 46, monthly_salary_usd: 680, skills: [comptabilite, tresorerie]}
+  hours_per_day: 8
+  max_overtime_hours_per_day: 3
+  rest_day_sunday_share: 0.8
+  shift_start_hour: 8
+  base_absence_rate: 0.035
+  absence_month_factors: {1: 1.2, 7: 1.15, 8: 1.15, 12: 1.25}
+  absence_reasons: {sickness: 0.6, personal: 0.3, unjustified: 0.1}
+  overtime_cost_multiplier: 1.3
+  salary_sigma: 0.15
+  cdf_salary_share: 0.25
+  monthly_hours: 208
+
+payroll:                        # taux simplifiés, à valider par un expert local
+  employee_social_rate: 0.05
+  employer_social_rate: 0.13
+  income_tax_rate: 0.12
+  contributions_payment_day: 15
+
+payments:
+  channels: {cash: 0.15, bank: 0.65, mpesa: 0.09, orange_money: 0.07, airtel_money: 0.04}
+  dso_days_mean: 40             # délai moyen d'encaissement
+  dso_days_sigma: 0.6
+  immediate_payment_share: 0.15
+  slow_customer_share: 0.12
+  slow_customer_factor: 2.0
+  bad_debt_rate: 0.015
+  write_off_after_days: 180
+
+inventory:
+  reorder_policy: s_S
+  supplier_lead_time_days: {mean: 18, std: 6}
+  initial_cover_days: 35
+  safety_days: 7
+  cycle_days: 20
+  demand_window_days: 28
+  supplier_payment_terms_days: [0, 15, 30, 45]
+  count_share_per_month: 0.15
+  count_error_probability: 0.10
+
+finance:
+  opening_cash_usd: 400000
+  opening_cash_cdf: 150000000
+  cdf_buffer: 150000000
+  sweep_weekday: 4
+  rent_usd_per_site: 6000
+  rent_payment_day: 5
+  energy_usd_per_site: 5500
+  energy_payment_day: 10
+  generator_fuel_weekly_usd_per_site: 900
+  operating_expense_usd_mean: 450
+  operating_expenses_per_department_per_week: 2.5
+  turnover_tax_rate: 0.02
+  tax_payment_day: 15
+
+anomalies:
+  expense_fraud: 4
+  machine_or_system_outage: 3
+  abnormal_absenteeism: 3
+  stock_error: 5
+  supplier_delay: 4
+  customer_churn: 6
+
+anomaly_effects:
+  margin_days: 45
+  expense_fraud_days: [14, 45]
+  expense_fraud_multiplier: [3.0, 8.0]
+  expense_fraud_every_days: 3
+  outage_days: [2, 5]
+  outage_capacity_factor: [0.15, 0.45]
+  absenteeism_days: [7, 20]
+  absenteeism_rate: [0.30, 0.55]
+  stock_error_fraction: [0.25, 0.60]
+  supplier_delay_days: [20, 40]
+  supplier_delay_multiplier: [2.5, 4.0]
+  churn_top_customer_share: 0.10
+
+scenarios: []

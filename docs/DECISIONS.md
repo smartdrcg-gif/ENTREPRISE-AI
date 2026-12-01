@@ -8,3 +8,55 @@ Une ligne datée par décision.
 - 2026-11-30 — Montants toujours stockés avec devise, taux du jour et contre-valeur USD.
 - 2026-11-30 — Comptabilité canonique alignée sur le plan SYSCOHADA révisé.
 - 2026-11-30 — MVP en tranche verticale : ventes, trésorerie, charge de travail, anomalies, planning optimisé, assistant MCP.
+- 2026-12-01 — EA-Sim : un seul `pyproject.toml` à la racine ; les profils sont dans `configs/` à la racine.
+- 2026-12-01 — EA-Sim : tous les paramètres sont obligatoires dans le YAML ; les services y sont décrits avec effectif, charge, salaire et compétences (format plus détaillé que l'exemple du Sprint 1).
+- 2026-12-01 — EA-Sim : un flux aléatoire nommé par usage, pour comparer deux scénarios toutes choses égales par ailleurs.
+- 2026-12-01 — EA-Sim : `fx_rate` = unités de la devise pour 1 USD ; `amount_usd = amount_original / fx_rate`.
+- 2026-12-01 — EA-Sim : les jours sont des dates locales ; les horodatages sont en UTC.
+- 2026-12-01 — EA-Sim : seul `metadata.json/generated_at` change entre deux générations identiques.
+- 2026-12-01 — EA-Sim : conversion hebdomadaire des CDF excédentaires ; la réévaluation en USD figure dans `cash_positions`, sans écriture comptable de clôture. La trésorerie peut devenir négative (découvert non modélisé).
+- 2026-12-01 — EA-Sim : taxe sur le chiffre d'affaires et cotisations simplifiées, à valider par un expert-comptable local.
+- 2026-12-01 — EA-Sim : tables ajoutées `write_offs` ; table `skills` rattachée aux services.
+- 2026-12-01 — EA-Sim : le profil industrie n'a pas encore de processus de production (machines, ordres de fabrication) ; une panne réduit la capacité d'un site.
+- 2026-12-01 — Canonique : un modèle Pydantic par entité est la source unique ; les schémas Pandera et Parquet en sont dérivés. Tables nommées au singulier, comme dans la SPEC.
+- 2026-12-01 — Canonique : `sales_line`, `write_off` et `workload_day` ajoutées aux entités de la SPEC. Les entités non alimentées (production, projets, gouvernance…) ont un schéma minimal, à préciser quand un module en aura besoin.
+- 2026-12-01 — Canonique : publication tout ou rien ; une table non conforme bloque le lot. La quarantaine ligne à ligne relève d'EA-Connect (Sprint 7).
+- 2026-12-01 — EA-Sim : les anomalies, la demande non servie, le délai réel des commandes et les paramètres cachés vont dans `ground_truth/`, hors du canonique, pour éviter que les modèles apprennent à partir de la réponse.
+- 2026-12-01 — EA-Sim : la sortie devient `<out>/<tenant>/{canonical,analytics,ground_truth}` et remplace les fichiers à plat du Sprint 1.
+- 2026-12-01 — EA-Sim : `ingested_at` simulé au lendemain du dernier jour, pour garder des sorties reproductibles.
+- 2026-12-01 — EA-Sim : `price_list` est déduite des ventes en USD ; le premier prix d'un produit date donc de sa première vente en USD.
+- 2026-12-01 — EA-Learning : seule la zone `canonical` est lue ; un test reconstruit les jeux sur des données coupées pour vérifier qu'aucune variable ne dépend du futur.
+- 2026-12-01 — EA-Learning : prévision directe multi-horizon, un modèle global par tâche avec l'horizon en variable.
+- 2026-12-01 — EA-Learning : six fenêtres walk-forward de 60 jours ; trois servent à choisir le modèle et à calibrer, trois au test. Un candidat est retenu s'il bat la meilleure référence en WAPE sur la validation ; le test indique ensuite si le gain est confirmé.
+- 2026-12-01 — AI-RH-001 : la cible est la charge nouvelle (`new_hours`), sans le travail reporté. Les ventes attendues sont approchées par la moyenne du même jour de semaine ; la sortie du modèle de ventes n'est pas encore chaînée en entrée.
+- 2026-12-01 — AI-FIN-001 : le modèle appris prédit seulement l'écart à une décomposition comptable (encaissements attendus par courbe de Kaplan-Meier, fournisseurs, paie, charges). La réévaluation du CDF n'y est pas anticipée.
+- 2026-12-01 — EA-Learning : intervalles conformes par groupe d'horizons, normalisés par le volume pour les ventes ; leur couverture est mesurée, elle n'est pas garantie sur une série temporelle.
+- 2026-12-01 — EA-Learning : MLflow en base SQLite locale (`data/mlflow/`), télémétrie désactivée ; modèles et fiches dans `data/models/<tenant>/`. Le registre de modèles MLflow et les fiches dataset ne sont pas encore utilisés.
+- 2026-12-01 — EA-Learning : XGBoost, deep learning et SHAP sont reportés (hors feuille de route du Sprint 3).
+- 2026-12-01 — AI-ANO-001 : six familles de signaux journaliers calculés sur le seul passé. Les « résidus de prévision » sont des écarts à une attente simple (même jour de semaine, habitudes de l'entité), pas encore les résidus des modèles du Sprint 3.
+- 2026-12-01 — AI-ANO-001 : la méthode en service est choisie par famille dans `configs/anomaly.yaml` (seuils statistiques par défaut). Les seuils ont été fixés avant l'évaluation et n'ont pas été ajustés sur les anomalies étiquetées. Autoencodeur reporté.
+- 2026-12-01 — AI-ANO-001 : la capacité horaire n'est pas utilisée pour détecter les pannes, car le simulateur y inscrit directement la panne.
+- 2026-12-01 — AI-ANO-001 : seul le module d'évaluation lit `ground_truth/`, après la production des alertes. Les anomalies commencées pendant les 180 premiers jours ne sont pas notées.
+- 2026-12-01 — AI-ANO-001 : gravité de 0 à 100 (force de l'écart et impact rapporté aux ventes) ; les alertes d'un même site qui se chevauchent forment un incident.
+- 2026-12-01 — AI-ANO-001 : le retour « pertinent / faux positif » (SPEC 5.5) n'est pas encore collecté ; il demande une interface.
+- 2026-12-01 — AI-ANO-001, mesure sur 8 jeux non examinés (graines 101 à 104, deux profils), seuils inchangés. Rappel / précision des seuils statistiques : dépenses 100 % / 30 %, sites 100 % / 52 %, absences 100 % / 46 %, stocks 94 % / 100 %, fournisseurs 100 % / 24 %, clients 98 % / 52 %. L'Isolation Forest a un meilleur F1 pour les fournisseurs (62 % contre 39 %) et les dépenses (68 % contre 46 %, mais 65 % de rappel). La configuration reste sur les seuils statistiques, à réexaminer avec l'équipe.
+- 2026-12-01 — EA-Optim : un modèle CP-SAT par équipe (service × site), sans polyvalence entre services. Les règles de temps de travail et les coûts de `configs/planning.yaml` sont des hypothèses à valider par un juriste et la direction.
+- 2026-12-01 — EA-Optim : les jours dus sont un maximum ; un jour peut manquer, fortement pénalisé, quand le repos obligatoire l'impose (semaine avec jour férié).
+- 2026-12-01 — EA-Optim : comparaison avec les habitudes actuelles (repos habituel, heures sup au fil de l'eau), sur la charge prévue puis rejouée sur la charge réelle quand elle est connue.
+- 2026-12-01 — EA-Optim : la prévision de charge est réentraînée avec les seules données antérieures à la période planifiée. Les propositions ne sont jamais appliquées automatiquement.
+- 2026-12-01 — EA-Optim : affectation des tâches, réapprovisionnement, trésorerie et budget (SPEC 6) restent hors de ce sprint.
+- 2026-12-01 — EA-Predict : les outils sont définis une seule fois et passent par un même point de contrôle (droits par rôle, validation, confirmation, journal) pour l'API, le serveur MCP et l'assistant.
+- 2026-12-01 — `simulate_scenario` et `optimize_replenishment` ne sont pas exposés : leurs moteurs sont prévus en phase B. Aucun résultat factice ne les remplace.
+- 2026-12-01 — L'outil d'écriture (retour utilisateur) exige une confirmation humaine hors des arguments du modèle ; il n'est pas exposé par MCP.
+- 2026-12-01 — API : jetons Bearer liés à un rôle, un tenant par instance, écoute locale uniquement. OAuth, MFA et TLS restent à faire avant toute exposition réseau.
+- 2026-12-01 — Prévisions servies avec les modèles enregistrés par `ea-learn train` ; un modèle plus ancien que les données est signalé. Intervalles des totaux de ventes calibrés sur les erreurs des totaux.
+- 2026-12-01 — Seuls des agrégats sont transmis au modèle de langage (séries journalières retirées) ; un fournisseur externe exige `--allow-external`.
+- 2026-12-01 — Chaque nombre d'une réponse est recherché dans les résultats d'outils ; les nombres introuvables sont signalés. Ce contrôle ne détecte pas un chiffre exact mal employé.
+- 2026-12-01 — Essai du 2026-12-01 avec Ollama `llama3.2:3b` : appels d'outils fonctionnels mais réponses non fiables (mauvaise année, identifiant inventé, interprétations fausses). Ce modèle ne convient pas à un usage réel ; un modèle plus capable reste à évaluer.
+- 2026-12-01 — Claude : modèle `claude-opus-5-5`, repli côté serveur en cas de refus ; testé seulement avec un client simulé, aucun appel réel n'a été fait.
+- 2026-12-01 — EA-Connect : connecteurs en lecture seule (session SQL en lecture seule, aucune requête libre). En production, un compte limité à la lecture reste obligatoire.
+- 2026-12-01 — EA-Connect : suggestion de mapping par règles sur les noms et les types, sans lire de valeurs ni appeler de modèle de langage. Un mapping doit être approuvé nommément.
+- 2026-12-01 — EA-Connect : seules les colonnes mappées sont lues et archivées dans `raw/`. Les lignes non conformes ou orphelines vont dans `quarantine/` avec leur motif ; aucun taux de change n'est supposé pour une autre devise que l'USD.
+- 2026-12-01 — EA-Connect : un import remplace la zone canonique (reprise complète). La reprise incrémentale à partir de `get_changes`, les jointures entre tables, l'agent Edge et l'API `/connect/v1/` restent à faire.
+- 2026-12-01 — Essai sur un ERP Laravel / PostgreSQL existant, structure seule : la suggestion automatique confond des entités (clients et entreprise, prestations et services). La relecture humaine est indispensable.
+- 2026-12-01 — Les mappings et comptes rendus propres à un client restent hors du dépôt (`data/`, `reports/`).

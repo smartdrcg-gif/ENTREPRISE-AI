@@ -1,0 +1,2 @@
+# Le dossier est sous la racine web de WampServer : rien ne doit etre servi par Apache.
+Require all denied

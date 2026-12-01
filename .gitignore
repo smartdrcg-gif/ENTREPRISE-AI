@@ -7,3 +7,6 @@ mlruns/
 .pytest_cache/
 .ruff_cache/
 reports/*.html
+*.egg-info/
+build/
+reports/*.md

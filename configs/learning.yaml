@@ -1,0 +1,57 @@
+# Paramètres d'entraînement et d'évaluation (EA-Learning).
+seed: 42
+
+calendar:
+  holidays:                     # jours fériés RDC, connus à l'avance ; à vérifier chaque année
+    - [1, 1]
+    - [1, 4]
+    - [1, 16]
+    - [1, 17]
+    - [4, 6]
+    - [5, 1]
+    - [5, 17]
+    - [6, 30]
+    - [8, 1]
+    - [12, 25]
+
+backtest:
+  folds: 6                      # fenêtres successives, de la plus ancienne à la plus récente
+  validation_folds: 3           # choix du modèle et calibration ; les suivantes sont le test
+  fold_days: 60
+
+intervals:
+  coverage: [0.80, 0.95]
+
+tasks:
+  sales:                        # AI-COM-001
+    horizons: [1, 2, 3, 4, 5, 6, 7, 10, 14, 18, 21, 28, 35, 45, 60, 75, 90]
+    origin_stride: 5            # premier avec 7 : tous les jours de semaine sont vus
+    horizon_buckets: [7, 28, 90]
+  workload:                     # AI-RH-001
+    horizons: [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 28]
+    origin_stride: 1
+    horizon_buckets: [7, 28]
+  cash:                         # AI-FIN-001
+    horizons: [30, 60, 90]
+    origin_stride: 1
+    horizon_buckets: [30, 60, 90]
+
+models:
+  ridge:
+    alpha: 10.0
+  lightgbm:
+    n_estimators: 300
+    learning_rate: 0.04
+    num_leaves: 31
+    min_child_samples: 100
+    subsample: 0.9
+    colsample_bytree: 0.9
+    reg_lambda: 1.0
+  lightgbm_small:               # trésorerie : très peu d'observations indépendantes
+    n_estimators: 150
+    learning_rate: 0.03
+    num_leaves: 7
+    min_child_samples: 60
+    subsample: 0.9
+    colsample_bytree: 0.8
+    reg_lambda: 5.0

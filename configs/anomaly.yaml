@@ -1,0 +1,24 @@
+# Détection d'anomalies (AI-ANO-001). Les seuils sont propres à chaque entreprise.
+seed: 42
+warmup_days: 180            # historique observé avant la première alerte
+history_days: 180           # fenêtre de référence des comportements habituels
+
+# Méthode en service pour chaque famille : statistical ou isolation_forest.
+families:
+  expense:        {method: statistical, threshold: 3.5, merge_gap_days: 10, tolerance_days: 7}
+  site_activity:  {method: statistical, threshold: 3.5, merge_gap_days: 3,  tolerance_days: 3}
+  absence:        {method: statistical, threshold: 3.0, merge_gap_days: 5,  tolerance_days: 5}
+  stock:          {method: statistical, threshold: 3.0, merge_gap_days: 1,  tolerance_days: 1}
+  supplier:       {method: statistical, threshold: 3.5, merge_gap_days: 14, tolerance_days: 60}
+  churn:          {method: statistical, threshold: 4.0, merge_gap_days: 1,  tolerance_days: 0}
+
+isolation_forest:
+  trees: 200
+  alert_quantile: 0.995     # seuil : quantile des scores observés dans le passé
+  min_training_rows: 100
+
+severity:
+  weight_strength: 0.5      # le reste porte sur l'impact financier estimé
+  impact_reference_days: 1.0  # un impact égal à ce nombre de jours de ventes vaut 1
+  medium: 40
+  high: 70
