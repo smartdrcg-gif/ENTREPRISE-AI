@@ -44,9 +44,9 @@ Détail : `docs/SPRINT-01-simulateur.md`
 - [x] Sortie : planning, heures sup, coût, comparaison avec planning naïf
 - [x] Tests sur scénarios simulés
 
-### Sprint 6 — EA-Predict + serveur MCP + assistant ← LIVRÉ EN PARTIE, en attente de validation
+### Sprint 6 — EA-Predict + serveur MCP + assistant ← LIVRÉ, en attente de validation
 - [x] API FastAPI de prédiction et d'optimisation
-- [ ] Serveur MCP avec le premier lot d'outils (SPEC section 8.1) — 9 outils sur 11 ; manquent `simulate_scenario` et `optimize_replenishment`
+- [x] Serveur MCP avec le premier lot d'outils (SPEC section 8.1) — le retour utilisateur (écriture) passe par l'API et l'assistant, pas par MCP
 - [x] Couche d'abstraction LLM multi-fournisseur
 - [x] Scénario de démonstration de bout en bout
 
@@ -64,8 +64,8 @@ Détail : `docs/SPRINT-01-simulateur.md`
 - [ ] Agent Edge (file chiffrée, mTLS, mode dégradé)
 - [ ] Connecteurs Odoo, Sage, mobile money
 - [ ] Interface EA-Workspace (Vue.js)
-- [ ] EA-Optim : réapprovisionnement, trésorerie
-- [ ] Simulation de scénarios « et si »
+- [ ] EA-Optim : réapprovisionnement, trésorerie — réapprovisionnement fait (non évalué contre les pratiques actuelles) ; trésorerie à faire
+- [x] Simulation de scénarios « et si » (perte d'un client, change, recrutement) — rupture fournisseur à ajouter
 
 ## Phase C — Extension
 - [ ] EA-Documents

@@ -182,3 +182,13 @@ L'import lit les données des colonnes mappées (utiliser la version approuvée)
 .venv\Scripts\ea-connect.exe import --laravel-env C:/chemin/vers/.env --source erp --mapping data/mappings/erp/v002.yaml --tenant MON-ENTREPRISE
 ```
 
+## Réapprovisionnement et scénarios « et si »
+
+Ces deux outils sont disponibles par l'API (`/v1/optimize_replenishment`, `/v1/simulate_scenario`), le serveur MCP et l'assistant, selon le rôle. Par exemple, dans la documentation de l'API :
+
+```json
+{"type": "fx_shock", "change_pct": 15, "horizon_days": 30}
+```
+
+Les hypothèses sont dans `configs/replenishment.yaml`. Un scénario n'est ni une prévision ni une preuve de causalité, et aucune commande n'est envoyée.
+

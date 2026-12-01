@@ -13,7 +13,7 @@ TABLES = (
     "fx_rate", "product", "site", "department", "warehouse", "supplier", "price_list",
     "sales_line", "stock_movement", "workload_day", "invoice", "write_off", "payment",
     "cash_position", "goods_receipt", "purchase_order", "inventory_count", "shift",
-    "absence", "contract", "sales_order",
+    "absence", "contract", "sales_order", "purchase_line",
 )  # fmt: skip
 
 # Tables sans colonne `date` : colonne qui dit quand la ligne devient connue.

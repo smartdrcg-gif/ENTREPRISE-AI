@@ -10,6 +10,8 @@ roles:
     - detect_anomalies
     - explain_variance
     - optimize_staff_schedule
+    - optimize_replenishment
+    - simulate_scenario
     - submit_recommendation_feedback
   finance:
     - get_business_kpis
@@ -18,12 +20,14 @@ roles:
     - forecast_cashflow
     - detect_anomalies
     - explain_variance
+    - simulate_scenario
     - submit_recommendation_feedback
   exploitation:
     - forecast_sales
     - forecast_workload
     - detect_anomalies
     - optimize_staff_schedule
+    - optimize_replenishment
     - submit_recommendation_feedback
   lecteur:
     - get_business_kpis

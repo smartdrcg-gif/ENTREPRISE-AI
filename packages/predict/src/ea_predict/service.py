@@ -18,7 +18,12 @@ from ea_learning.config import load_config as load_learning_config
 from ea_learning.forecast import load_saved, predict_ahead
 from ea_learning.source import Source, load_source
 from ea_optim.config import load_config as load_planning_config
+from ea_optim.inputs import planning_origin
 from ea_optim.pipeline import plan as run_planning
+from ea_optim.replenishment import load_config as load_replenishment_config
+from ea_optim.replenishment import propose as propose_replenishment
+
+from . import scenarios
 
 
 @dataclass(frozen=True)
@@ -475,6 +480,108 @@ class TenantService:
             "forecast_test_error_wape_pct": _round(100 * planning.forecast.wape_test, 1),
             "note": "Gains calculés sur la charge prévue ; ils restent à vérifier.",
         }
+
+    def replenishment(self, site_id: str | None, budget_usd: float | None, limit: int) -> dict:
+        config = load_replenishment_config(self.paths.config("replenishment"))
+        if budget_usd is not None:
+            config = config.model_copy(update={"budget_usd": budget_usd})
+        saved, warnings = self._model("sales")
+        forecast = self._cached("sales:90", lambda: self._ahead("sales", saved, 90))
+        proposal = propose_replenishment(self.source, forecast, config)
+        lines = proposal.lines
+        if site_id:
+            if site_id not in set(lines["site_id"]):
+                raise ValueError(f"site inconnu : {site_id}")
+            if budget_usd is not None:
+                raise ValueError("un budget s'applique à l'ensemble : ne pas filtrer par site")
+            lines = lines[lines["site_id"] == site_id]
+        orders = lines[lines["quantity"] > 0]
+        # Les ruptures les plus proches d'abord.
+        urgent = orders.sort_values(["days_of_stock", "cost_usd"], ascending=[True, False])
+        payments = orders.groupby(orders["payment_date"].dt.strftime("%Y-%m"))["cost_usd"].sum()
+        unmet = lines["needed"] - lines["quantity"]
+        return {
+            "status": "proposition à valider ; aucune commande n'est envoyée",
+            "as_of": str(proposal.as_of.date()),
+            "service_level_target_pct": _round(100 * config.service_level, 0),
+            "lines_to_order": int(len(orders)),
+            "total_cost_usd": _round(orders["cost_usd"].sum(), 0),
+            "budget_usd": config.budget_usd,
+            "units_not_funded": int(unmet.sum()),
+            "lines_short_before_delivery": int((lines["urgent"] > 0).sum()),
+            "payments_by_month_usd": {m: _round(v, 0) for m, v in payments.items()},
+            "most_urgent": [
+                {
+                    "site_id": r.site_id,
+                    "product_id": r.product_id,
+                    "supplier_id": r.supplier_id,
+                    "quantity": int(r.quantity),
+                    "cost_usd": _round(r.cost_usd),
+                    "on_hand": int(r.on_hand),
+                    "on_order": int(r.on_order),
+                    "days_of_stock": int(r.days_of_stock),
+                    "expected_arrival": str(r.expected_arrival.date()),
+                }
+                for r in urgent.head(limit).itertuples()
+            ],
+            "model": self._model_info(saved, warnings),
+            "note": "Délais estimés sur les commandes déjà reçues ; l'efficacité de cette "
+            "règle n'a pas encore été mesurée contre les pratiques actuelles.",
+        }
+
+    # --- Scénarios « et si » --------------------------------------------------
+
+    def scenario(
+        self,
+        kind: str,
+        horizon_days: int,
+        customer_id: str | None,
+        change_pct: float | None,
+        site_id: str | None,
+        department_id: str | None,
+        count: int,
+    ) -> dict:
+        assumptions = load_replenishment_config(self.paths.config("replenishment")).scenarios
+        if kind == "customer_loss":
+            return scenarios.customer_loss(self.source, customer_id, horizon_days)
+        if kind == "fx_shock":
+            return scenarios.fx_shock(
+                self.source, change_pct, horizon_days, assumptions.fx_volume_elasticity
+            )
+        weeks = min(6, max(1, round(horizon_days / 7)))
+        planning = load_planning_config(self.paths.config("planning"))
+        planning = planning.model_copy(update={"weeks": weeks})
+        learning = load_learning_config(self.paths.config("learning"))
+        saved, warnings = self._model("workload")
+        origin = planning_origin(self.last_day)
+        known = self.source.until(origin)
+        forecast = predict_ahead(known, learning, "workload", saved, 7 * weeks)
+        parts = forecast["series_id"].str.split("/", expand=True)
+        demand = pd.DataFrame(
+            {
+                "date": forecast["target"],
+                "site_id": parts[0],
+                "department_id": parts[1],
+                "hours": forecast["forecast"],
+            }
+        )
+        employees = self.lake.read_canonical("employee")
+        for column in ("hire_date", "end_date"):
+            employees[column] = pd.to_datetime(employees[column])
+        result = scenarios.hire(
+            known,
+            employees,
+            self.lake.read_canonical("employee_skill"),
+            demand,
+            planning,
+            learning.calendar.holidays,
+            site_id,
+            department_id,
+            count,
+            assumptions.employer_charge_rate,
+        )
+        result["warnings"] = warnings
+        return result
 
     # --- Retour utilisateur ---------------------------------------------------
 

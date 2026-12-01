@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from .access import AccessDenied, AccessPolicy, AuditLog
 from .service import TenantService
@@ -60,6 +60,38 @@ class VarianceArgs(Args):
 
 class ScheduleArgs(Args):
     weeks: Annotated[int, Field(ge=1, le=6)] = 4
+
+
+class ReplenishmentArgs(Args):
+    site_id: Identifier | None = Field(None, description="vide : tous les sites")
+    budget_usd: Annotated[float, Field(ge=0)] | None = Field(
+        None, description="plafond d'achat en USD ; vide : sans limite"
+    )
+    limit: Annotated[int, Field(ge=1, le=50)] = 10
+
+
+class ScenarioArgs(Args):
+    type: Literal["customer_loss", "fx_shock", "hire"]
+    horizon_days: Annotated[int, Field(ge=7, le=90)] = 30
+    customer_id: Identifier | None = Field(None, description="requis pour customer_loss")
+    change_pct: Annotated[float, Field(ge=-50, le=100)] | None = Field(
+        None, description="requis pour fx_shock : variation en % des francs pour un dollar"
+    )
+    site_id: Identifier | None = Field(None, description="requis pour hire")
+    department_id: Identifier | None = Field(None, description="requis pour hire")
+    count: Annotated[int, Field(ge=1, le=20)] = 1
+
+    @model_validator(mode="after")
+    def _required_by_type(self) -> "ScenarioArgs":
+        needed = {
+            "customer_loss": ["customer_id"],
+            "fx_shock": ["change_pct"],
+            "hire": ["site_id", "department_id"],
+        }[self.type]
+        missing = [name for name in needed if getattr(self, name) is None]
+        if missing:
+            raise ValueError(f"paramètres requis pour {self.type} : {', '.join(missing)}")
+        return self
 
 
 class FeedbackArgs(Args):
@@ -143,6 +175,30 @@ TOOLS: dict[str, Tool] = {
             ScheduleArgs,
             "compute",
             lambda g, a: g.service.staff_schedule(a.weeks),
+        ),
+        Tool(
+            "optimize_replenishment",
+            "Propose les commandes fournisseurs à passer aujourd'hui (quantités, coût, "
+            "urgence), avec un budget facultatif.",
+            ReplenishmentArgs,
+            "compute",
+            lambda g, a: g.service.replenishment(a.site_id, a.budget_usd, a.limit),
+        ),
+        Tool(
+            "simulate_scenario",
+            "Scénario « et si » : perte d'un client, variation du taux de change ou "
+            "recrutement dans une équipe. Résultats sous hypothèses explicites.",
+            ScenarioArgs,
+            "compute",
+            lambda g, a: g.service.scenario(
+                a.type,
+                a.horizon_days,
+                a.customer_id,
+                a.change_pct,
+                a.site_id,
+                a.department_id,
+                a.count,
+            ),
         ),
         Tool(
             "submit_recommendation_feedback",

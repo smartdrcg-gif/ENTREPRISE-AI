@@ -1,0 +1,14 @@
+# Réapprovisionnement (EA-Optim). Hypothèses à régler avec l'entreprise.
+service_level: 0.95            # probabilité visée de ne pas manquer pendant le délai
+review_period_days: 7          # une commande est revue chaque semaine
+max_cover_days: 60             # plafond de stock, en jours de demande prévue
+lead_history_days: 180         # réceptions utilisées pour estimer les délais
+demand_history_days: 90        # variabilité de la demande
+default_lead_days: 14          # fournisseur sans réception récente
+budget_usd: null               # null : pas de limite d'achat
+safety_priority: 3.0           # sous budget, protéger d'abord le stock de sécurité
+
+# Hypothèses des scénarios « et si »
+scenarios:
+  fx_volume_elasticity: -0.4   # à estimer sur les données du client ; non démontrée
+  employer_charge_rate: 0.13   # à valider par un expert-comptable

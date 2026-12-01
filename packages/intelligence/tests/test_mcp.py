@@ -63,4 +63,4 @@ def test_stdio_server_process(installation):
             return len(tools), result.is_error
 
     count, failed = anyio.run(main)
-    assert count == 8 and not failed
+    assert count == 10 and not failed
