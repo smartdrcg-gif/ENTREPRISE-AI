@@ -10,3 +10,5 @@ reports/*.html
 *.egg-info/
 build/
 reports/*.md
+node_modules/
+packages/workspace/dist/

@@ -62,3 +62,6 @@ Une ligne datée par décision.
 - 2026-12-01 — Les mappings et comptes rendus propres à un client restent hors du dépôt (`data/`, `reports/`).
 - 2026-12-01 — EA-Optim, réapprovisionnement : commande jusqu'à la demande prévue sur le délai et la période de revue, plus un stock de sécurité ; sous budget, CP-SAT finance d'abord les quantités indispensables selon la marge par dollar. Délais estimés sur les seules commandes reçues (biais possible en cas de retards en cours). Aucun rejeu contre les pratiques actuelles à ce stade.
 - 2026-12-01 — Scénarios « et si » : calculs sous hypothèses explicites, renvoyées avec chaque résultat ; élasticité au change et charges patronales sont dans `configs/replenishment.yaml` et restent à estimer. Le recrutement réutilise le solveur de planning.
+- 2026-12-01 — EA-Workspace : Vue 3, Vite et Tailwind ; fichiers construits servis par l'API sur la même origine, avec une politique de contenu qui n'autorise aucune ressource externe.
+- 2026-12-01 — EA-Workspace : connexion par jeton, conservé le temps de l'onglet ; les pages suivent les droits du rôle, contrôlés de toute façon par le serveur. Comptes, mots de passe et MFA restent à faire.
+- 2026-12-01 — EA-Workspace : graphiques SVG sans bibliothèque, avec tableau des valeurs ; l'assistant conversationnel n'est pas intégré tant qu'aucun modèle fiable n'est validé.

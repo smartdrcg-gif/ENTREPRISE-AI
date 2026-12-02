@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --surface: #fcfcfb;
+  --card: #ffffff;
+  --ink: #0b0b0b;
+  --muted: #52514e;
+  --line: #e4e3df;
+  --series: #2a78d6;
+  --band: rgb(42 120 214 / 0.16);
+  --warn-bg: #fdf1d3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: #131312;
+    --card: #1a1a19;
+    --ink: #ffffff;
+    --muted: #c3c2b7;
+    --line: #383835;
+    --series: #3987e5;
+    --band: rgb(57 135 229 / 0.24);
+    --warn-bg: #3a2f10;
+  }
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.notice {
+  background: var(--warn-bg);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+input,
+select {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.6rem;
+}
+
+button {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+
+button.primary {
+  background: #1f5fb0;
+  border-color: #1f5fb0;
+  color: #ffffff;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+button[aria-current="page"] {
+  background: var(--ink);
+  color: var(--card);
+}
+
+:focus-visible {
+  outline: 3px solid var(--series);
+  outline-offset: 2px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

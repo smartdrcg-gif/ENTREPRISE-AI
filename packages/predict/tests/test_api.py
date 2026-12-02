@@ -63,3 +63,23 @@ def test_write_requires_confirmation_header(client):
     assert client.post(url, json=body, headers=_auth(DIRECTION)).status_code == 428
     confirmed = _auth(DIRECTION) | {"X-Confirm": "yes"}
     assert client.post(url, json=body, headers=confirmed).status_code == 200
+
+
+def test_context_describes_the_session(client):
+    assert client.get("/v1/context").status_code == 401
+    context = client.get("/v1/context", headers=_auth(READER))
+    assert context.headers["cache-control"] == "no-store"
+    data = context.json()
+    assert data["role"] == "lecteur" and data["tools"] == ["get_business_kpis"]
+    assert data["synthetic"] is True and data["sites"] and data["departments"]
+
+
+def test_interface_is_served_with_protective_headers(service, tmp_path):
+    (tmp_path / "index.html").write_text("<title>Interface</title>", encoding="utf-8")
+    served = TestClient(create_app(service, {DIRECTION: "direction"}, tmp_path))
+    page = served.get("/")
+    assert page.status_code == 200 and "Interface" in page.text
+    assert "default-src 'self'" in page.headers["content-security-policy"]
+    # L'interface ne masque ni l'API ni son contrôle d'accès.
+    assert served.get("/v1/tools").status_code == 401
+    assert served.get("/..%2f..%2fpyproject.toml").status_code == 404

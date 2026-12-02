@@ -63,7 +63,7 @@ Détail : `docs/SPRINT-01-simulateur.md`
 - [ ] Multi-tenant complet, RLS, authentification, rôles
 - [ ] Agent Edge (file chiffrée, mTLS, mode dégradé)
 - [ ] Connecteurs Odoo, Sage, mobile money
-- [ ] Interface EA-Workspace (Vue.js)
+- [x] Interface EA-Workspace (Vue.js) — première version, à jeton unique ; sans assistant conversationnel
 - [ ] EA-Optim : réapprovisionnement, trésorerie — réapprovisionnement fait (non évalué contre les pratiques actuelles) ; trésorerie à faire
 - [x] Simulation de scénarios « et si » (perte d'un client, change, recrutement) — rupture fournisseur à ajouter
 

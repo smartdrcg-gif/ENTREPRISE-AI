@@ -192,3 +192,25 @@ Ces deux outils sont disponibles par l'API (`/v1/optimize_replenishment`, `/v1/s
 
 Les hypothèses sont dans `configs/replenishment.yaml`. Un scénario n'est ni une prévision ni une preuve de causalité, et aucune commande n'est envoyée.
 
+## Interface web
+
+Installer et construire (Node.js 22 ou plus récent), une fois puis après chaque modification :
+
+```powershell
+npm --prefix packages/workspace install --ignore-scripts
+```
+
+```powershell
+npm --prefix packages/workspace run build
+```
+
+Démarrer, puis ouvrir http://127.0.0.1:8000/ et saisir le jeton affiché :
+
+```powershell
+.venv\Scripts\ea-api.exe serve --data data/synthetic/SIM-0001 --role direction
+```
+
+Pour le développement, `packages/workspace/dev_server.py` démarre sur le port 8765 avec le jeton `EA_API_TOKEN` du fichier `.env`. Tests de l'interface : `npm --prefix packages/workspace test`.
+
+L'interface n'écoute que sur ce poste. Elle ne doit pas être exposée sur un réseau sans chiffrement ni véritable authentification.
+
